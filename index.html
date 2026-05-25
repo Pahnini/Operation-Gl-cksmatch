@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Operation Glücksmatch</title>
+
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #fff7ed, #fce7f3);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+      color: #3f2a2a;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.9);
+      max-width: 600px;
+      width: 100%;
+      padding: 32px;
+      border-radius: 28px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(190, 18, 60, 0.18);
+    }
+
+    h1 {
+      font-size: 2.4rem;
+      margin-bottom: 12px;
+      color: #be123c;
+    }
+
+    p {
+      font-size: 1.05rem;
+      line-height: 1.6;
+      color: #7c5c5c;
+    }
+
+    .question {
+      font-size: 1.5rem;
+      font-weight: bold;
+      margin: 28px 0;
+    }
+
+    button, a {
+      display: block;
+      width: 100%;
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 16px;
+      border: none;
+      font-size: 1rem;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      box-sizing: border-box;
+    }
+
+    .primary {
+      background: linear-gradient(135deg, #e11d48, #fb7185);
+      color: white;
+    }
+
+    .secondary {
+      background: white;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+    }
+
+    .no-button {
+      background: #f3f4f6;
+      color: #9ca3af;
+      transition: transform 0.2s ease;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .hint {
+      margin-top: 16px;
+      min-height: 24px;
+      color: #be123c;
+      font-weight: bold;
+    }
+
+    .choices {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .choice {
+      background: white;
+      color: #3f2a2a;
+      border: 1px solid #fecdd3;
+    }
+
+    .choice.selected {
+      background: #ffe4e6;
+      color: #be123c;
+      outline: 3px solid rgba(225, 29, 72, 0.2);
+    }
+
+    input {
+      width: 100%;
+      padding: 16px;
+      margin-top: 18px;
+      border-radius: 16px;
+      border: 1px solid #fecdd3;
+      font-size: 1rem;
+      box-sizing: border-box;
+    }
+
+    .summary {
+      background: #fff7f7;
+      border: 1px solid #fecdd3;
+      border-radius: 18px;
+      padding: 16px;
+      text-align: left;
+      margin: 20px 0;
+      line-height: 1.6;
+    }
+
+    @media (max-width: 520px) {
+      .choices {
+        grid-template-columns: 1fr;
+      }
+
+      h1 {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card" id="startScreen">
+    <h1>Operation Glücksmatch</h1>
+
+    <p>
+      Liebe Melli, diese kleine Website wurde mit hoher Sorgfalt,
+      leichter Verliebtheit und minimaler Übertreibung erstellt.
+    </p>
+
+    <div class="question">
+      Möchtest du mit Florian auf ein Date gehen?
+    </div>
+
+    <button class="primary" onclick="showPlanner()">
+      Ja, sehr gerne ❤️
+    </button>
+
+    <button class="secondary" onclick="showPlanner()">
+      Ich möchte offiziell ein Date beantragen ✨
+    </button>
+
+    <button class="no-button" id="noButton">
+      Nein
+    </button>
+
+    <div class="hint" id="hint"></div>
+  </div>
+
+  <div class="card hidden" id="plannerScreen">
+    <h1>Sehr gute Entscheidung ❤️</h1>
+
+    <p>
+      Jetzt musst du nur noch auswählen, wann du kannst
+      und worauf du Lust hast.
+    </p>
+
+    <h2>Wann passt es dir?</h2>
+
+    <div class="choices">
+      <button class="choice" onclick="chooseDate(this, 'Freitagabend')">Freitagabend</button>
+      <button class="choice" onclick="chooseDate(this, 'Samstag')">Samstag</button>
+      <button class="choice" onclick="chooseDate(this, 'Sonntag')">Sonntag</button>
+      <button class="choice" onclick="chooseDate(this, 'Ich schlage dir einen Tag vor')">Ich schlage dir einen Tag vor</button>
+    </div>
+
+    <h2>Welche Date-Art?</h2>
+
+    <div class="choices">
+      <button class="choice" onclick="chooseType(this, 'Essen gehen')">Essen gehen</button>
+      <button class="choice" onclick="chooseType(this, 'Spaziergang und Kaffee')">Spaziergang & Kaffee</button>
+      <button class="choice" onclick="chooseType(this, 'Gemütlicher Abend')">Gemütlicher Abend</button>
+      <button class="choice" onclick="chooseType(this, 'Überraschungsdate')">Überraschungsdate</button>
+    </div>
+
+    <input id="note" placeholder="Optional: Wunsch, Idee oder Sonderbedingung 😊" oninput="updateSummary()" />
+
+    <div class="summary" id="summary">
+      <strong>Auswahl:</strong><br>
+      Wann: noch offen<br>
+      Date-Art: noch offen
+    </div>
+
+    <a class="primary" id="whatsappLink" href="#" target="_blank">
+      Auswahl an Florian schicken 💌
+    </a>
+
+    <button class="secondary" onclick="goBack()">
+      Zurück
+    </button>
+  </div>
+
+  <script>
+    let selectedDate = "noch offen";
+    let selectedType = "noch offen";
+
+    const startScreen = document.getElementById("startScreen");
+    const plannerScreen = document.getElementById("plannerScreen");
+    const noButton = document.getElementById("noButton");
+    const hint = document.getElementById("hint");
+    const summary = document.getElementById("summary");
+    const whatsappLink = document.getElementById("whatsappLink");
+    const note = document.getElementById("note");
+
+    function showPlanner() {
+      startScreen.classList.add("hidden");
+      plannerScreen.classList.remove("hidden");
+      updateSummary();
+    }
+
+    function goBack() {
+      plannerScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    function moveNoButton() {
+      const messages = [
+        "Fehler 404: Nein nicht gefunden.",
+        "Diese Option ist wegen akuter Zuneigung deaktiviert.",
+        "Der Nein-Button ist heute leider im Urlaub.",
+        "Technischer Hinweis: Bitte eine Ja-Variante wählen."
+      ];
+
+      hint.textContent = messages[Math.floor(Math.random() * messages.length)];
+
+      const x = Math.floor(Math.random() * 120) - 60;
+      const y = Math.floor(Math.random() * 40) - 20;
+
+      noButton.style.transform = `translate(${x}px, ${y}px)`;
+    }
+
+    noButton.addEventListener("mouseenter", moveNoButton);
+    noButton.addEventListener("click", moveNoButton);
+    noButton.addEventListener("touchstart", moveNoButton);
+
+    function chooseDate(button, value) {
+      selectedDate = value;
+
+      document.querySelectorAll(".choice").forEach(btn => {
+        if (btn.textContent.includes("Freitag") || btn.textContent.includes("Samstag") || btn.textContent.includes("Sonntag") || btn.textContent.includes("Tag")) {
+          btn.classList.remove("selected");
+        }
+      });
+
+      button.classList.add("selected");
+      updateSummary();
+    }
+
+    function chooseType(button, value) {
+      selectedType = value;
+
+      document.querySelectorAll(".choice").forEach(btn => {
+        if (btn.textContent.includes("Essen") || btn.textContent.includes("Spaziergang") || btn.textContent.includes("Gemütlicher") || btn.textContent.includes("Überraschungsdate")) {
+          btn.classList.remove("selected");
+        }
+      });
+
+      button.classList.add("selected");
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const extraNote = note.value.trim();
+
+      summary.innerHTML = `
+        <strong>Auswahl:</strong><br>
+        Wann: ${selectedDate}<br>
+        Date-Art: ${selectedType}
+        ${extraNote ? "<br>Notiz: " + extraNote : ""}
+      `;
+
+      const message =
+        "Ich habe mich entschieden: Ja zum Date ❤️\n\n" +
+        "Wann: " + selectedDate + "\n" +
+        "Date-Art: " + selectedType +
+        (extraNote ? "\nNotiz: " + extraNote : "");
+
+      whatsappLink.href = "https://wa.me/?text=" + encodeURIComponent(message);
+    }
+  </script>
+</body>
+</html>
